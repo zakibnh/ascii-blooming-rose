@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#040406" />
+    <meta name="author" content="zakaria bnh" />
+    <title>rose.ts — 3D Procedural ASCII Rose | by zakaria bnh</title>
+    <meta
+      name="description"
+      content="A real-time 3D procedural ASCII-art blooming rose rendered in a dark terminal aesthetic with dynamic lighting and live bloom telemetry — by zakaria bnh."
+    />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="rose.ts — 3D Procedural ASCII Blooming Rose" />
+    <meta
+      property="og:description"
+      content="Watch a real-time 3D procedural ASCII rose bloom in obsidian darkness. Interactive orbit, dynamic rim lighting, and personalized dedications — by zakaria bnh."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="rose.ts — 3D Procedural ASCII Blooming Rose" />
+    <meta
+      name="twitter:description"
+      content="Real-time 3D procedural ASCII-art blooming rose in a dark terminal aesthetic — by zakaria bnh."
+    />
+
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="rose-canvas" aria-label="Interactive 3D procedural ASCII blooming rose"></canvas>
+
+      <!-- Top Bar: Minimal dedication & Live Timer -->
+      <header class="hud-top">
+        <div class="hud-controls" role="toolbar" aria-label="Scene controls">
+          <button id="btn-replay" class="hud-btn" type="button" title="Replay bloom animation (R)" aria-label="Replay bloom animation">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span class="btn-label">replay</span>
+          </button>
+
+          <button id="btn-code" class="hud-btn" type="button" title="Toggle live math drawer (C)" aria-label="Toggle live code view" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+            <span class="btn-label">code</span>
+          </button>
+
+          <button id="btn-share" class="hud-btn" type="button" title="Personalize & share rose (S)" aria-label="Personalize and send rose">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 2 11 13" />
+              <path d="m22 2-7 20-4-9-9-4Z" />
+            </svg>
+            <span class="btn-label">send</span>
+          </button>
+        </div>
+
+        <div class="hud-timer" aria-live="off">
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span class="timer-label">t</span>
+          <span id="hud-time" class="timer-val">0.00s</span>
+        </div>
+      </header>
+
+      <!-- Optional Personalized Dedication Banner -->
+      <aside id="dedication-banner" class="dedication-banner hidden" aria-live="polite">
+        <div id="dedication-to" class="dedication-to"></div>
+        <div id="dedication-msg" class="dedication-msg"></div>
+        <div id="dedication-from" class="dedication-from"></div>
+      </aside>
+
+      <!-- Bottom-Left Telemetry Overlay -->
+      <section class="hud-telemetry" aria-label="Live rose telemetry">
+        <div id="hud-signature" class="telemetry-signature">by zakaria bnh • 2026</div>
+        <div class="telemetry-row">
+          <span class="tele-key">bloom</span>
+          <span id="hud-bloom" class="tele-val accent">0.0%</span>
+          <span class="tele-sep" aria-hidden="true"></span>
+          <span class="tele-key">sway</span>
+          <span id="hud-sway" class="tele-val">000.00°</span>
+        </div>
+        <div class="telemetry-row">
+          <span class="tele-key">letters</span>
+          <span id="hud-letters" class="tele-val">0</span>
+        </div>
+      </section>
+
+      <!-- Subtle Drag Hint (fades out after interaction or delay) -->
+      <div id="drag-hint" class="drag-hint" aria-hidden="true">drag to orbit</div>
+
+      <!-- Collapsible Live Code Drawer (Hidden by default) -->
+      <section id="code-drawer" class="code-drawer collapsed" aria-hidden="true">
+        <div class="code-drawer-header">
+          <div class="code-tabs">
+            <button type="button" class="code-tab active" data-tab="reveal">reveal.ts</button>
+            <button type="button" class="code-tab" data-tab="lighting">lighting.ts</button>
+            <button type="button" class="code-tab" data-tab="petals">petals.ts</button>
+          </div>
+          <div class="code-drawer-meta">
+            <span id="code-live-badge" class="code-live-badge">live</span>
+            <button id="btn-code-close" class="code-close" type="button" aria-label="Close code view">×</button>
+          </div>
+        </div>
+        <pre id="code-content" class="code-content"></pre>
+      </section>
+
+      <!-- Subtle Terminal Status Bar (Bottom) -->
+      <footer class="terminal-bar">
+        <div class="terminal-left">
+          <span class="prompt-glyph">$</span>
+          <span class="prompt-cmd">./rose.ts</span>
+          <span class="prompt-owner">— by zakaria bnh</span>
+        </div>
+        <button id="btn-fps-toggle" class="terminal-right" type="button" title="Toggle live vs locked 30 fps display">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="hud-fps">running • 60 fps</span>
+        </button>
+      </footer>
+
+      <!-- Personalize / Send Modal -->
+      <div id="share-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+        <div class="modal-card">
+          <div class="modal-header">
+            <div class="modal-title-wrap">
+              <span class="modal-dot"></span>
+              <h2 id="share-modal-title">send a blooming rose</h2>
+            </div>
+            <button id="btn-modal-close" class="modal-close" type="button" aria-label="Close modal">×</button>
+          </div>
+
+          <form id="share-form" class="modal-form">
+            <label class="field">
+              <span class="field-label">to <span class="field-opt">(recipient)</span></span>
+              <input id="input-to" type="text" maxlength="40" placeholder="e.g. Sarah" autocomplete="off" />
+            </label>
+
+            <label class="field">
+              <span class="field-label">from <span class="field-opt">(sender)</span></span>
+              <input id="input-from" type="text" maxlength="40" placeholder="e.g. zakaria bnh" autocomplete="off" />
+            </label>
+
+            <label class="field">
+              <span class="field-label">message <span class="field-opt">(short dedication)</span></span>
+              <input id="input-msg" type="text" maxlength="90" placeholder="e.g. For you, always blooming" autocomplete="off" />
+            </label>
+
+            <div class="share-url-box">
+              <span class="field-label">shareable link</span>
+              <div class="share-url-row">
+                <input id="share-url-output" type="text" readonly aria-label="Generated shareable URL" />
+                <button id="btn-copy-url" class="btn-primary" type="button">copy</button>
+              </div>
+            </div>
+
+            <div class="modal-actions">
+              <button id="btn-clear-dedication" class="btn-ghost" type="button">reset</button>
+              <button id="btn-apply-preview" class="btn-accent" type="submit">preview &amp; replay</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

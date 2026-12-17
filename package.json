@@ -1,0 +1,18 @@
+{
+  "name": "ascii-blooming-rose",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real-time 3D procedural ASCII-art blooming rose in a dark terminal aesthetic — by zakaria bnh",
+  "author": "zakaria bnh",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
+  }
+}

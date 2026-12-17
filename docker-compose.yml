@@ -1,0 +1,25 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    expose:
+      - "80"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dokploy-network"
+      - "traefik.http.routers.rose-http.entrypoints=web"
+      - "traefik.http.routers.rose-http.middlewares=redirect-to-https@file"
+      - "traefik.http.routers.rose-http.rule=Host(`${APP_DOMAIN:-rose.example.com}`)"
+      - "traefik.http.routers.rose-https.entrypoints=websecure"
+      - "traefik.http.routers.rose-https.rule=Host(`${APP_DOMAIN:-rose.example.com}`)"
+      - "traefik.http.routers.rose-https.tls=true"
+      - "traefik.http.routers.rose-https.tls.certresolver=letsencrypt"
+      - "traefik.http.services.rose.loadbalancer.server.port=80"
+    networks:
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    external: true
